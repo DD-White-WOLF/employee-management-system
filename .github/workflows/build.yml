@@ -1,0 +1,27 @@
+name: Java Build and Test
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build project
+        run: mvn clean package
+
+      - name: Test employee operations
+        run: |
+          set -o pipefail
+          printf '1\nDemo\nIT\n2\n3\n1\nHR\n2\n4\n1\n2\n5\n' | mvn -q exec:java -Dexec.mainClass=EmployeeManager > test.log
+          cat test.log
+          grep -q 'Demo | IT' test.log
+          grep -q 'Demo | HR' test.log
+          grep -q '1 record deleted' test.log
